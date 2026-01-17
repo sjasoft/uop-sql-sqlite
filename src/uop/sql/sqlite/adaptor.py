@@ -6,8 +6,9 @@ import sqlite3
 
 
 class SQLDatabase(base.SQLBaseDatabase):
-    """MariaDB adaptor."""
-
+    """SQLite adaptor."""
+    Table_Class = Table
+    
     def row_as_dict(self, row):
         return dict(row)
 
@@ -17,7 +18,7 @@ class SQLDatabase(base.SQLBaseDatabase):
     def open_db(self):
         """Opens the database connection."""
 
-        self._conn = self._autoconn = sqlite3.connect(self._db_name)
+        self._conn = self._autoconn = sqlite3.connect(self._dbname)
         self._conn.row_factory = sqlite3.Row
         super().open_db()
 
@@ -27,6 +28,20 @@ class SQLDatabase(base.SQLBaseDatabase):
         res = [row[0] for row in cursor.fetchall()]
         cursor.close()
         return res
+
+    def start_long_transaction(self):
+        self._conn.isolation_level = None
+        super().start_long_transaction()
+
+    def end_long_transaction(self):
+        self._conn.isolation_level = ""
+        super().end_long_transaction()
+
+    def db_commit(self):
+        self._conn.commit()
+
+    def db_abort(self):
+        self._conn.rollback()
 
 
 class SQLCollection(base.SQLBaseCollection):
