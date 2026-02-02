@@ -9,7 +9,7 @@ def db_harness():
     """
     Pytest fixture to set up and tear down a SQLite test database.
     """
-    db = adaptor.SQLDatabase(":memory:", pkm_schema)
+    db = adaptor.SQLDatabase(":memory:", 'pkm_schema')
     db.open_db()
     plug_in = Plugin(db)
 

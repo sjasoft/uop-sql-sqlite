@@ -13,7 +13,7 @@ class SQLDatabase(base.SQLBaseDatabase):
         return dict(row)
 
     def set_autocommit(self, connection, autocommit=True):
-        connection.isolation_level = None if autocommit else ""
+        connection.autocommit = autocommit
 
     def open_db(self):
         """Opens the database connection."""
@@ -30,11 +30,11 @@ class SQLDatabase(base.SQLBaseDatabase):
         return res
 
     def start_long_transaction(self):
-        self._conn.isolation_level = None
+        self.set_autocommit(self.connection, False)
         super().start_long_transaction()
 
     def end_long_transaction(self):
-        self._conn.isolation_level = ""
+        self.set_autocommit(self.connection, True)
         super().end_long_transaction()
 
     def db_commit(self):
@@ -42,6 +42,7 @@ class SQLDatabase(base.SQLBaseDatabase):
 
     def db_abort(self):
         self._conn.rollback()
+
 
 
 class SQLCollection(base.SQLBaseCollection):
